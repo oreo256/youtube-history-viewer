@@ -1,3 +1,4 @@
+import { t, tr } from './i18n.js';
 // ブラウザ内エンジン(Web Worker + SQLite-wasm)とのやり取り。
 // ネットワーク通信は一切行いません: データは Worker 内の SQLite にだけ存在します。
 let worker = null;
@@ -18,10 +19,10 @@ export function start() {
       if (!p) return;
       pending.delete(m.id);
       if (m.ok) p.resolve(m.result);
-      else p.reject(Object.assign(new Error(m.error || 'エラーが発生しました'), { status: m.status }));
+      else p.reject(Object.assign(new Error(tr(m.error) || t('エラーが発生しました')), { status: m.status }));
     };
     worker.onerror = (ev) => {
-      const err = new Error(`エンジンの起動に失敗しました: ${ev.message || '不明なエラー'}`);
+      const err = new Error(t('エンジンの起動に失敗しました: {0}', [ev.message || t('不明なエラー')]));
       for (const p of pending.values()) p.reject(err);
       pending.clear();
     };

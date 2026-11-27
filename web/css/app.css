@@ -225,3 +225,16 @@ table.t th:first-child, table.t td:first-child { text-align: left; } table.t the
 .specs { background: var(--surface-2); border-radius: 12px; padding: 12px 16px; font-size: 13px; }
 .specs h3 { font-size: 14px; margin-bottom: 6px; } .specs ul { margin: 0; padding-left: 18px; line-height: 1.8; color: var(--text-2); } .specs strong { color: var(--text); } .specs em { font-style: normal; font-weight: 600; color: var(--warn-text); background: var(--warn-bg); padding: 0 6px; border-radius: 4px; }
 .specs ul ul { margin: 4px 0 4px; padding-left: 16px; line-height: 1.7; } .specs li { margin-bottom: 4px; } .specs .faint { font-size: 12px; }
+
+/* ===== 使い方ガイド(ツアー) ===== */
+.tour-block { position: fixed; inset: 0; z-index: 290; }
+.tour-hole { position: fixed; z-index: 291; border-radius: 14px; border: 2px solid var(--accent); box-shadow: 0 0 0 9999px rgba(10, 12, 20, .62); pointer-events: none; transition: top .2s, left .2s, width .2s, height .2s; }
+.tour-pop { position: fixed; z-index: 292; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 16px 16px 12px; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+.tour-head { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.tour-head h3 { font-size: 16px; }
+.tour-badge { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.tour-pop p { margin: 0 0 12px; color: var(--text-2); line-height: 1.7; }
+.tour-foot { display: flex; align-items: center; gap: 6px; }
+.tour-count { color: var(--text-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.guide-btn { justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .tour-hole { transition: none; } }

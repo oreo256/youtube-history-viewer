@@ -1,8 +1,11 @@
+import { t, getLang, setLang as setLangRaw } from './i18n.js';
 import { h, icon, link } from './util.js';
 import * as api from './api.js';
 import { initTooltips } from './charts.js';
-import { emptyState, errorBox, skeleton, toast } from './components.js';
+import { emptyState, errorBox, skeleton, storageNoteText, toast } from './components.js';
 import { importCard } from './import-card.js';
+import { startTour, waitFor, closeTour } from './tour.js';
+import { dashboardSteps, welcomeSteps } from './tour-steps.js';
 
 const ROUTES = [
   ['dashboard', 'ダッシュボード', 'dashboard', () => import('./pages/dashboard.js')],
@@ -47,53 +50,70 @@ export async function reloadMeta() {
 }
 
 function theme() { return localStorage.getItem('yt-theme') || 'system'; }
-function applyTheme(t) {
-  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
-  try { localStorage.setItem('yt-theme', t); } catch { /* ignore */ }
+function applyTheme(v) {
+  if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem('yt-theme', v); } catch { /* ignore */ }
 }
-export function setTheme(t) { applyTheme(t); renderSidebar(); }
+export function setTheme(v) { applyTheme(v); renderSidebar(); }
+/** 表示言語を切り替えて、画面全体を描き直す。 */
+export function setLanguage(l) { setLangRaw(l); renderSidebar(); render(); }
 
 function renderSidebar() {
   const name = parseHash().segments[0] || 'dashboard';
-  const t = theme();
-  const next = { system: 'light', light: 'dark', dark: 'system' }[t];
-  const label = { system: 'システム設定に合わせる', light: 'ライト', dark: 'ダーク' }[t];
+  const th = theme();
+  const next = { system: 'light', light: 'dark', dark: 'system' }[th];
+  const label = { system: t('システム設定に合わせる'), light: t('ライト'), dark: t('ダーク') }[th];
   sidebar.replaceChildren(
-    h('div', { class: 'brand' }, h('div', { class: 'brand-mark' }, icon('history', 18)), '視聴履歴アーカイブ'),
+    h('div', { class: 'brand' }, h('div', { class: 'brand-mark' }, icon('history', 18)), t('視聴履歴アーカイブ')),
     h('nav', { class: 'nav' }, ROUTES.map(([key, text, ic]) =>
-      h('a', { href: link(key), 'aria-current': key === name ? 'page' : null, onclick: () => document.body.classList.remove('nav-open') }, icon(ic), text))),
+      h('a', { href: link(key), dataset: key === 'memories' ? { tour: 'nav-memories' } : null, 'aria-current': key === name ? 'page' : null, onclick: () => document.body.classList.remove('nav-open') }, icon(ic), t(text)))),
     h('div', { class: 'side-foot' },
-      h('button', { class: 'btn', type: 'button', title: 'テーマを切り替え', onclick: () => { applyTheme(next); renderSidebar(); } },
-        icon(t === 'dark' ? 'moon' : t === 'light' ? 'sun' : 'auto', 16), `テーマ: ${label}`),
-      meta && meta.has_data && !meta.persistent ? h('div', { class: 'notice', role: 'alert' }, meta.storage_note || 'このタブを閉じるとデータは消えます。') : null,
-      h('div', { class: 'privacy-pill' }, icon('lock', 14), h('span', null, 'データはこのブラウザの中だけで処理・保存され、外部には送信されません。'))));
+      h('button', { class: 'btn guide-btn', type: 'button', onclick: replayGuide }, t('❓ 使い方ガイド')),
+      h('button', { class: 'btn', type: 'button', title: 'Language / 言語', 'aria-label': 'Language / 言語', onclick: () => setLanguage(getLang() === 'ja' ? 'en' : 'ja') }, '🌐 ', getLang() === 'ja' ? 'English' : '日本語'),
+      h('button', { class: 'btn', type: 'button', title: t('テーマを切り替え'), onclick: () => { applyTheme(next); renderSidebar(); } },
+        icon(th === 'dark' ? 'moon' : th === 'light' ? 'sun' : 'auto', 16), t('テーマ: {0}', [label])),
+      meta && meta.has_data && !meta.persistent ? h('div', { class: 'notice', role: 'alert' }, storageNoteText(meta.storage_note)) : null,
+      h('div', { class: 'privacy-pill' }, icon('lock', 14), h('span', null, t('データはこのブラウザの中だけで処理・保存され、外部には送信されません。')))));
+}
+
+/** 「使い方ガイド」ボタン: 取り込み前なら取り込みの案内、取り込み後ならダッシュボードの案内を、もう一度見せる。 */
+function replayGuide() {
+  document.body.classList.remove('nav-open');
+  if (!meta || !meta.has_data) { startTour('welcome', welcomeSteps(), { force: true }); return; }
+  if ((parseHash().segments[0] || 'dashboard') === 'dashboard') { startTour('dashboard', dashboardSteps(), { force: true }); return; }
+  try { sessionStorage.setItem('yt-force-tour', 'dashboard'); } catch { /* */ }
+  location.hash = '#/dashboard';
 }
 
 async function render() {
+  closeTour();
   const my = ++token;
   const { segments, params } = parseHash();
   const name = segments[0] || 'dashboard';
   const route = ROUTES.find((r) => r[0] === name) || ROUTES[0];
   renderSidebar();
-  document.title = `${route[1]} - 視聴履歴アーカイブ`;
-  main.replaceChildren(h('div', { class: 'topbar' }, h('button', { class: 'btn', 'aria-label': 'メニューを開く', onclick: () => document.body.classList.add('nav-open') }, icon('menu')), h('strong', null, route[1])),
+  document.querySelector('.skip').textContent = t('本文へ移動');
+  sidebar.setAttribute('aria-label', t('メインナビゲーション'));
+  document.title = t('{0} - 視聴履歴アーカイブ', [t(route[1])]);
+  main.replaceChildren(h('div', { class: 'topbar' }, h('button', { class: 'btn', 'aria-label': t('メニューを開く'), onclick: () => document.body.classList.add('nav-open') }, icon('menu')), h('strong', null, t(route[1]))),
     skeleton(5, 22));
   try {
     if (!meta) await reloadMeta();  // 初回: Worker を起動し、ブラウザ内 DB を開く
     const root = h('div', { class: 'page' });
     const ctx = { meta, segments: segments.slice(1), params, alive: () => my === token, setUrl, reloadMeta, route: name };
     if (!meta.has_data && name !== 'settings') {
-      main.replaceChildren(h('div', { class: 'topbar' }, h('button', { class: 'btn', 'aria-label': 'メニューを開く', onclick: () => document.body.classList.add('nav-open') }, icon('menu'))),
+      main.replaceChildren(h('div', { class: 'topbar' }, h('button', { class: 'btn', 'aria-label': t('メニューを開く'), onclick: () => document.body.classList.add('nav-open') }, icon('menu'))),
         h('div', { class: 'welcome stack' },
-          h('div', null, h('h1', null, 'YouTube 視聴履歴を振り返ろう'), h('p', null, 'Google Takeout でエクスポートした視聴履歴を読み込むと、ダッシュボード・カレンダー・「N年前の今日」などで過去の自分の視聴を振り返れます。')),
-          h('ul', { class: 'features' }, ['📊 年・月・日別の推移とヒートマップ', '🔎 日本語の部分一致検索', '🗓 N年前の今日・ランダムな1日', '🔁 繰り返し視聴・久々の再会'].map((t) => h('li', null, t))),
+          h('div', null, h('h1', null, t('YouTube 視聴履歴を振り返ろう')), h('p', null, t('Google Takeout でエクスポートした視聴履歴を読み込むと、ダッシュボード・カレンダー・「N年前の今日」などで過去の自分の視聴を振り返れます。'))),
+          h('ul', { class: 'features' }, [t('📊 年・月・日別の推移とヒートマップ'), t('🔎 日本語の部分一致検索'), t('🗓 N年前の今日・ランダムな1日'), t('🔁 繰り返し視聴・久々の再会')].map((t) => h('li', null, t))),
           h('div', { class: 'card' }, importCard(ctx, { onDone: () => render() }))));
+      waitFor(() => document.querySelector('[data-tour="dropzone"]'), 4000).then((ok) => { if (ok && my === token) startTour('welcome', welcomeSteps()); });
       return;
     }
     const mod = await route[3]();
     await mod.default(root, ctx);
     if (my !== token) return;
-    main.replaceChildren(h('div', { class: 'topbar' }, h('button', { class: 'btn', 'aria-label': 'メニューを開く', onclick: () => document.body.classList.add('nav-open') }, icon('menu')), h('strong', null, route[1])), root);
+    main.replaceChildren(h('div', { class: 'topbar' }, h('button', { class: 'btn', 'aria-label': t('メニューを開く'), onclick: () => document.body.classList.add('nav-open') }, icon('menu')), h('strong', null, t(route[1]))), root);
     if (!params.keep) window.scrollTo(0, 0);
   } catch (err) {
     if (my === token) main.replaceChildren(errorBox(err));

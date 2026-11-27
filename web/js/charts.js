@@ -1,5 +1,6 @@
+import { t, weekdays, getLang } from './i18n.js';
 // 依存ライブラリなしの SVG チャート。色はすべて CSS 変数(ライト/ダーク対応)。
-import { s, fmt, WEEKDAYS, h } from './util.js';
+import { s, fmt, h } from './util.js';
 
 const tooltip = () => document.getElementById('tooltip');
 
@@ -49,7 +50,10 @@ function niceMax(v) {  // 4等分した目盛りが整数になる上限値
   for (const f of [1, 2, 4, 8, 10]) if (f * p >= v) return f * p;
   return 10 * p;
 }
-const compact = (n) => (n >= 10000 ? `${(n / 10000).toFixed(n >= 100000 ? 0 : 1)}万` : n >= 1000 ? `${(n / 1000).toFixed(n % 1000 ? 1 : 0)}k` : String(n));
+const compact = (n) => {
+  if (getLang() === 'en') return n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${+(n / 1000).toFixed(n % 1000 ? 1 : 0)}k` : String(n);
+  return n >= 10000 ? `${(n / 10000).toFixed(n >= 100000 ? 0 : 1)}万` : n >= 1000 ? `${(n / 1000).toFixed(n % 1000 ? 1 : 0)}k` : String(n);
+};
 
 function roundedTop(x, y, w, hgt, r) {
   r = Math.max(0, Math.min(r, w / 2, hgt));
@@ -66,7 +70,7 @@ export function barChart({ data, height = 220, labelEvery, cls = 'bar' }) {
     const iw = w - m.l - m.r, ih = height - m.t - m.b;
     const svg = s('svg', { viewBox: `0 0 ${w} ${height}`, width: w, height, role: 'img' });
     if (!data.length) {
-      svg.append(s('text', { x: w / 2, y: height / 2, 'text-anchor': 'middle', text: 'データがありません' }));
+      svg.append(s('text', { x: w / 2, y: height / 2, 'text-anchor': 'middle', text: t('データがありません') }));
       return svg;
     }
     const max = niceMax(Math.max(...data.map((d) => d.value)));
@@ -81,7 +85,7 @@ export function barChart({ data, height = 220, labelEvery, cls = 'bar' }) {
     data.forEach((d, i) => {
       const x = m.l + i * step + (step - bw) / 2;
       const bh = (d.value / max) * ih;
-      const g = s('a', { href: d.href, 'data-tip': d.tip || `${d.label}: ${fmt(d.value)}回`, 'aria-label': d.tip || `${d.label} ${d.value}`, tabindex: d.href ? 0 : -1 });
+      const g = s('a', { href: d.href, 'data-tip': d.tip || t('{0}: {1}回', [d.label, fmt(d.value)]), 'aria-label': d.tip || `${d.label} ${d.value}`, tabindex: d.href ? 0 : -1 });
       g.append(s('rect', { class: 'hit', x: m.l + i * step, y: m.t, width: step, height: ih }));
       if (d.value > 0) g.append(s('path', { class: cls, d: roundedTop(x, m.t + ih - bh, bw, bh, 4) }));
       svg.append(g);
@@ -100,12 +104,12 @@ export function yearHeatmap({ year, days, max, until, hrefFor }) {
     const total = (Date.UTC(year + 1, 0, 1) - start.getTime()) / 86400000;
     const cols = Math.ceil((offset + total) / 7);
     const width = left + cols * (cell + gap);
-    const svg = s('svg', { viewBox: `0 0 ${width} ${top + 7 * (cell + gap)}`, width, height: top + 7 * (cell + gap), role: 'img', 'aria-label': `${year}年の視聴ヒートマップ` });
+    const svg = s('svg', { viewBox: `0 0 ${width} ${top + 7 * (cell + gap)}`, width, height: top + 7 * (cell + gap), role: 'img', 'aria-label': t('{0}年の視聴ヒートマップ', [year]) });
     const vals = Object.values(days).filter((v) => v > 0).sort((a, b) => a - b);
     const q = (p) => vals[Math.min(vals.length - 1, Math.floor(vals.length * p))] || 0;
     const t1 = q(0.25), t2 = q(0.5), t3 = q(0.75);
     const level = (v) => (v <= 0 ? 0 : v <= t1 ? 1 : v <= t2 ? 2 : v <= t3 ? 3 : 4);
-    [1, 3, 5].forEach((d) => svg.append(s('text', { x: 0, y: top + d * (cell + gap) + cell - 2, text: WEEKDAYS[d] })));
+    [1, 3, 5].forEach((d) => svg.append(s('text', { x: 0, y: top + d * (cell + gap) + cell - 2, text: weekdays()[d] })));
     let lastMonth = -1;
     for (let i = 0; i < total; i++) {
       const dt = new Date(Date.UTC(year, 0, 1 + i));
@@ -115,10 +119,10 @@ export function yearHeatmap({ year, days, max, until, hrefFor }) {
       const x = left + col * (cell + gap), y = top + row * (cell + gap);
       if (dt.getUTCMonth() !== lastMonth && row < 7 && (dt.getUTCDate() <= 7)) {
         lastMonth = dt.getUTCMonth();
-        svg.append(s('text', { x, y: 11, text: `${lastMonth + 1}月` }));
+        svg.append(s('text', { x, y: 11, text: t('{0}月', [lastMonth + 1]) }));
       }
       const v = days[iso] || 0;
-      const a = s('a', { href: hrefFor(iso), 'data-tip': `${iso}(${WEEKDAYS[dt.getUTCDay()]}): ${fmt(v)}回`, 'aria-label': `${iso} ${v}回` });
+      const a = s('a', { href: hrefFor(iso), 'data-tip': t('{0}({1}): {2}回', [iso, weekdays()[dt.getUTCDay()], fmt(v)]), 'aria-label': t('{0} {1}回', [iso, v]) });
       a.append(s('rect', { class: `cell lv${level(v)}`, x, y, width: cell, height: cell, rx: 3 }));
       svg.append(a);
     }
@@ -131,14 +135,14 @@ export function weekdayHourMatrix({ matrix, hrefFor }) {
   return (w) => {
     const left = 24, top = 16;
     const cw = Math.max(10, (w - left) / 24), ch = 20;
-    const svg = s('svg', { viewBox: `0 0 ${w} ${top + 7 * ch}`, width: w, height: top + 7 * ch, role: 'img', 'aria-label': '曜日と時間帯の視聴回数' });
+    const svg = s('svg', { viewBox: `0 0 ${w} ${top + 7 * ch}`, width: w, height: top + 7 * ch, role: 'img', 'aria-label': t('曜日と時間帯の視聴回数') });
     const max = Math.max(1, ...matrix.flat());
     for (let hr = 0; hr < 24; hr += 3) svg.append(s('text', { x: left + hr * cw + cw / 2, y: 10, 'text-anchor': 'middle', text: `${hr}` }));
     matrix.forEach((row, d) => {
-      svg.append(s('text', { x: 0, y: top + d * ch + 14, text: WEEKDAYS[d] }));
+      svg.append(s('text', { x: 0, y: top + d * ch + 14, text: weekdays()[d] }));
       row.forEach((v, hr) => {
         const lv = v <= 0 ? 0 : Math.min(4, 1 + Math.floor((v / max) * 3.999));
-        const a = s('a', { href: hrefFor(d, hr), 'data-tip': `${WEEKDAYS[d]}曜 ${hr}時台: ${fmt(v)}回`, 'aria-label': `${WEEKDAYS[d]}曜 ${hr}時 ${v}回` });
+        const a = s('a', { href: hrefFor(d, hr), 'data-tip': t('{0}曜 {1}時台: {2}回', [weekdays()[d], hr, fmt(v)]), 'aria-label': t('{0}曜 {1}時 {2}回', [weekdays()[d], hr, v]) });
         a.append(s('rect', { class: `cell lv${lv}`, x: left + hr * cw + 1, y: top + d * ch + 1, width: cw - 2, height: ch - 2, rx: 3 }));
         svg.append(a);
       });

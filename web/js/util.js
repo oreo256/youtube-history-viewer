@@ -1,3 +1,4 @@
+import { getLang, locale, monthName, weekdays } from './i18n.js';
 // DOM 構築ヘルパー。外部由来の文字列は必ず textContent / setAttribute 経由で扱い、innerHTML は使わない(XSS 対策)。
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -54,17 +55,17 @@ export function extLink(url, text, cls = 'link') {
 /** 開始日/終了日のどちらか片方だけ指定されたときの補完値 */
 export const OPEN_START = '1970-01-01';
 export const OPEN_END = '2999-12-31';
-export const fmt = (n) => (n == null ? '—' : Number(n).toLocaleString('ja-JP'));
+export const fmt = (n) => (n == null ? '—' : Number(n).toLocaleString(locale()));
 export const pct = (x) => (x == null ? '—' : `${(x * 100).toFixed(1)}%`);
-export const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 
-export function dateJa(d) {  // 'YYYY-MM-DD' -> '2025年7月19日(土)'
+/** 日付の表示: ja '2025年7月19日(土)' / en 'Sat, Jul 19, 2025' */
+export function dateFmt(d) {
   if (!d) return '—';
   const [y, m, dd] = d.split('-').map(Number);
-  const wd = WEEKDAYS[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()];
-  return `${y}年${m}月${dd}日(${wd})`;
+  const wd = weekdays()[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()];
+  return getLang() === 'en' ? `${wd}, ${monthName(m)} ${dd}, ${y}` : `${y}年${m}月${dd}日(${wd})`;
 }
-export const dtJa = (local) => (local ? `${dateJa(local.slice(0, 10))} ${local.slice(11, 16)}` : '—');
+export const dtFmt = (local) => (local ? `${dateFmt(local.slice(0, 10))} ${local.slice(11, 16)}` : '—');
 
 export function lastDayOfMonth(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
 export const pad = (n) => String(n).padStart(2, '0');

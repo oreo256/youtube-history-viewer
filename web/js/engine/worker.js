@@ -17,10 +17,10 @@ async function init() {
       db = new pool.OpfsSAHPoolDb('/history.sqlite3');
       persistent = true;
     } catch (e) {
-      storageNote = `ブラウザ内保存を使えないため、このタブを閉じるとデータは消えます(${e?.name ?? 'Error'}。他のタブで開いている場合は閉じてから再読み込みしてください)`;
+      storageNote = `OPFS_FAILED:${e?.name ?? 'Error'}`; // 画面側で表示用の文章に変換する
     }
   } else {
-    storageNote = 'このブラウザはブラウザ内への永続保存に未対応のため、タブを閉じるとデータは消えます。';
+    storageNote = 'NO_OPFS';
   }
   if (!db) db = new sqlite3.oo1.DB(':memory:');
   engine = createEngine(sqlite3, db, { persistent, storageNote });
