@@ -227,3 +227,4 @@ table.t th:first-child, table.t td:first-child { text-align: left; } table.t the
 
 .specs { background: var(--surface-2); border-radius: 12px; padding: 12px 16px; font-size: 13px; }
 .specs h3 { font-size: 14px; margin-bottom: 6px; } .specs ul { margin: 0; padding-left: 18px; line-height: 1.8; color: var(--text-2); } .specs strong { color: var(--text); } .specs em { font-style: normal; font-weight: 600; color: var(--warn-text); background: var(--warn-bg); padding: 0 6px; border-radius: 4px; }
+.specs ul ul { margin: 4px 0 4px; padding-left: 16px; line-height: 1.7; } .specs li { margin-bottom: 4px; } .specs .faint { font-size: 12px; }
