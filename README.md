@@ -75,3 +75,9 @@ npm run e2e                   # 実ブラウザ(Chrome)での通し検証。合�
                               #   Chrome のパスは CHROME 環境変数で指定可 / E2E_URL=https://... で公開サイトも検証可
 scripts/update-vendor.sh      # SQLite-wasm を web/vendor/ に更新
 ```
+
+## ライセンス
+
+[MIT License](LICENSE) ・ Copyright (c) 2026 oreo256
+
+同梱の SQLite Wasm(`web/vendor/sqlite/`)は Apache-2.0 / パブリックドメインで、別のライセンスに従います([NOTICE](web/vendor/sqlite/NOTICE.md))。
