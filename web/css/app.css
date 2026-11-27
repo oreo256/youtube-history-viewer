@@ -238,3 +238,15 @@ table.t th:first-child, table.t td:first-child { text-align: left; } table.t the
 .tour-count { color: var(--text-3); font-size: 12px; font-variant-numeric: tabular-nums; }
 .guide-btn { justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .tour-hole { transition: none; } }
+
+/* ===== 最初の言語選択 ===== */
+.lang-gate .sidebar { display: none; } .lang-gate .layout { grid-template-columns: minmax(0, 1fr); }
+.lang-gate-card { max-width: 640px; margin: 0 auto; min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; }
+.lang-gate-card h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.35; } .lang-gate-card .lang-ja { color: var(--text-2); font-size: .7em; font-weight: 600; }
+.brand-mark.big { width: 60px; height: 60px; border-radius: 18px; }
+.lang-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; margin-top: 8px; }
+.lang-choice { display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; min-height: 140px; padding: 16px; border-radius: 20px; border: 2px solid var(--border); background: var(--surface); cursor: pointer; box-shadow: var(--shadow); transition: border-color .15s, transform .15s; }
+.lang-choice:hover, .lang-choice:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+.lang-big { font-size: clamp(26px, 5vw, 34px); font-weight: 800; letter-spacing: -.02em; } .lang-small { color: var(--text-2); font-size: 14px; }
+@media (max-width: 520px) { .lang-choices { grid-template-columns: 1fr; } .lang-choice { min-height: 100px; } }
+@media (prefers-reduced-motion: reduce) { .lang-choice { transition: none; } }

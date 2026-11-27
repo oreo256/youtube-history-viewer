@@ -11,7 +11,7 @@ const url = `${site.origin}${site.base}`;
 const file = makeFixture({ ascii: true });
 const { browser, page, requests, consoleErrors, beaconBodies } = await launch(1400, 1000);
 await page.evaluateOnNewDocument(() => {
-  localStorage.setItem('yt-tour-welcome', '1'); localStorage.setItem('yt-tour-dashboard', '1');
+  localStorage.setItem('yt-lang', 'en'); localStorage.setItem('yt-tour-welcome', '1'); localStorage.setItem('yt-tour-dashboard', '1');
   document.addEventListener('DOMContentLoaded', () => { // 本番の自動差し込みと同じ形(外部 script + data-cf-beacon)
     const s = document.createElement('script');
     s.defer = true; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';

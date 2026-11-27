@@ -11,6 +11,10 @@ function detect() {
 let lang = detect();
 if (typeof document !== 'undefined') document.documentElement.lang = lang;
 
+/** 言語を一度でも選んだか(最初の訪問で言語選択画面を出すかどうかの判定) */
+export function hasStoredLang() { try { const v = localStorage.getItem(KEY); return v === 'ja' || v === 'en'; } catch { return false; } }
+/** ブラウザの言語から推測した既定の言語(選択画面で最初にフォーカスする側) */
+export const guessedLang = () => ((typeof navigator !== 'undefined' && (navigator.languages?.[0] || navigator.language)) || 'en').toLowerCase().startsWith('ja') ? 'ja' : 'en';
 export const getLang = () => lang;
 export function setLang(l) {
   lang = l === 'ja' ? 'ja' : 'en';

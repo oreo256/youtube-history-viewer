@@ -1,4 +1,4 @@
-import { t, getLang, setLang as setLangRaw } from './i18n.js';
+import { t, getLang, guessedLang, hasStoredLang, setLang as setLangRaw } from './i18n.js';
 import { h, icon, link } from './util.js';
 import * as api from './api.js';
 import { initTooltips } from './charts.js';
@@ -76,6 +76,22 @@ function renderSidebar() {
       h('div', { class: 'privacy-pill' }, icon('lock', 14), h('span', null, t('視聴履歴のデータは、このブラウザの中だけで処理・保存され、外部には送信されません。')))));
 }
 
+/** 最初の訪問だけ出す言語選択画面。文言は両言語を併記する(まだどちらも選ばれていないため)。 */
+function langGate(onPick) {
+  const pick = (l) => { setLangRaw(l); onPick(); };
+  const guess = guessedLang();
+  const choice = (l, big, small) => {
+    const b = h('button', { class: 'lang-choice', type: 'button', lang: l, onclick: () => pick(l) }, h('span', { class: 'lang-big' }, big), h('span', { class: 'lang-small' }, small));
+    if (l === guess) setTimeout(() => b.focus(), 0);
+    return b;
+  };
+  return h('div', { class: 'lang-gate-card' },
+    h('div', { class: 'brand-mark big', 'aria-hidden': 'true' }, icon('history', 30)),
+    h('h1', null, 'Choose your language', h('br'), h('span', { class: 'lang-ja' }, '言語を選んでください')),
+    h('div', { class: 'lang-choices' }, choice('ja', '日本語', '日本語で使う'), choice('en', 'English', 'Use in English')),
+    h('p', { class: 'muted' }, 'You can change this later with the 🌐 button in the menu.', h('br'), 'あとから、メニューの 🌐 ボタンで変更できます。'));
+}
+
 /** 「使い方ガイド」ボタン: 取り込み前なら取り込みの案内、取り込み後ならダッシュボードの案内を、もう一度見せる。 */
 function replayGuide() {
   document.body.classList.remove('nav-open');
@@ -99,6 +115,12 @@ async function render() {
     skeleton(5, 22));
   try {
     if (!meta) await reloadMeta();  // 初回: Worker を起動し、ブラウザ内 DB を開く
+    if (!hasStoredLang() && !meta.has_data) { // 最初の訪問: まず言語を選んでもらう(選ぶと保存され、以後は出ない)
+      document.body.classList.add('lang-gate');
+      main.replaceChildren(langGate(() => { document.body.classList.remove('lang-gate'); render(); }));
+      return;
+    }
+    document.body.classList.remove('lang-gate');
     const root = h('div', { class: 'page' });
     const ctx = { meta, segments: segments.slice(1), params, alive: () => my === token, setUrl, reloadMeta, route: name };
     if (!meta.has_data && name !== 'settings') {

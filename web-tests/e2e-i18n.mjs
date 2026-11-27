@@ -20,10 +20,33 @@ const tourText = () => page.evaluate(() => document.querySelector('.tour-pop')?.
 const clickBtn = (label) => page.evaluate((l) => { const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim() === l); if (!b) return false; b.click(); return true; }, label);
 
 try {
-  // ---- 1. 初回: 英語環境 → 英語表示 + 取り込み画面のガイド ----
+  // ---- 0. 最初の訪問: 言語選択画面 ----
   await page.goto(url, { waitUntil: 'load' });
-  await page.waitForSelector('.dropzone', { timeout: 60000 });
-  check('英語環境では英語で表示される', (await text()).includes('Look back on your YouTube history'));
+  await page.waitForSelector('.lang-choice', { timeout: 60000 });
+  const gate = await text();
+  check('最初の訪問では、言語選択画面が出る(日英併記)', gate.includes('Choose your language') && gate.includes('言語を選んでください') && gate.includes('日本語') && gate.includes('English'));
+  check('言語選択中は、サイドバーやガイドは出ない', (await page.$('.tour-pop')) === null && !(await page.evaluate(() => { const s = document.querySelector('.sidebar'); return s && s.getBoundingClientRect().width > 0; })));
+  const focused = await page.evaluate(() => document.activeElement?.getAttribute('lang'));
+  check('ブラウザの言語(英語)に合う側にフォーカスが当たる', focused === 'en', String(focused));
+  check('この時点では言語は保存されていない', (await page.evaluate(() => localStorage.getItem('yt-lang'))) === null);
+  // 日本語を選ぶ → 日本語のウェルカム → 言語ボタンで英語に戻す
+  await page.click('.lang-choice[lang="ja"]');
+  await page.waitForSelector('.dropzone', { timeout: 30000 });
+  check('「日本語」を選ぶと日本語で始まり、言語が保存される', (await text()).includes('YouTube 視聴履歴を振り返ろう') && (await page.evaluate(() => localStorage.getItem('yt-lang'))) === 'ja');
+  await page.evaluate(() => localStorage.removeItem('yt-tour-welcome')); // ガイドの検証のため、見ていない状態に戻す
+  await page.evaluate(() => localStorage.removeItem('yt-lang'));
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('.lang-choice', { timeout: 60000 });
+  await page.click('.lang-choice[lang="en"]');
+  await page.waitForSelector('.dropzone', { timeout: 30000 });
+  check('「English」を選ぶと英語で始まる', (await text()).includes('Look back on your YouTube history') && (await page.evaluate(() => localStorage.getItem('yt-lang'))) === 'en');
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('.dropzone', { timeout: 30000 });
+  check('選んだ後は、再読み込みしても言語選択画面は出ない', (await page.$('.lang-choice')) === null);
+  await page.evaluate(() => localStorage.removeItem('yt-tour-welcome'));
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('.dropzone', { timeout: 30000 });
+  // ---- 1. 取り込み画面のガイド ----
   await page.waitForSelector('.tour-pop', { timeout: 10000 });
   let tt = await tourText();
   check('取り込み画面のガイドが 1 / 3 で始まる', tt.includes('1 / 3') && tt.includes('Get your file'), tt.split('\n')[0]);
