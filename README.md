@@ -2,6 +2,8 @@
 
 Google Takeout でエクスポートした **YouTube の視聴履歴(HTML)** を、**ブラウザの中だけで**分析・振り返りできる Web アプリです。
 
+**公開サイト: https://youtube-history-viewer.pages.dev/**
+
 **🔒 ファイルはアップロードされません。** 解析・保存・検索・集計はすべてあなたのブラウザ内で行います。このサイトは静的ファイルだけで動いており、履歴を受け取るサーバーが存在しません。(訪問数の集計のため、Cloudflare の匿名アクセス解析だけを使っています。視聴履歴は含まれません。詳しくは「プライバシー」を参照)
 
 - ダッシュボード(年・月・日別の推移、曜日×時間帯、GitHub 風ヒートマップ、ランキング)
@@ -63,11 +65,11 @@ Google Takeout でエクスポートした **YouTube の視聴履歴(HTML)** を
 2. 設定: **Framework preset = None / Build command = (空) / Build output directory = `web`** → Save and Deploy。`web/_headers` のセキュリティヘッダ(CSP など)が自動で効きます。
 3. プロジェクトの **Metrics → Web Analytics → Enable** を押すと、次回のデプロイから訪問数が集計されます(無料)。ダッシュボードで運営者だけが確認できます。
 
-以後は `main` への push で自動デプロイされます。
+以後は `main` への push で自動デプロイされます(このプロジェクトは `youtube-history-viewer.pages.dev`)。
 
-### GitHub Pages(訪問数は見られない)
+### GitHub Pages(現在は使っていません)
 
-`.github/workflows/pages.yml` で、`main` への push 時にテスト → `web/` の公開が行われます(Settings → Pages → Source を **GitHub Actions** に)。GitHub Pages には訪問者数を見る機能がありません(リポジトリの Traffic は github.com 上の閲覧のみ)。この場合、解析は動きません。
+GitHub Pages には訪問者数を見る機能がないため(リポジトリの Traffic は github.com 上の閲覧のみ)、公開は Cloudflare Pages に移しました。GitHub Actions(`.github/workflows/ci.yml`)は、`main` への push 時にテストだけを実行します。
 
 ### その他
 Netlify などでも `web/` を配信するだけです(`_headers` が使われます)。
