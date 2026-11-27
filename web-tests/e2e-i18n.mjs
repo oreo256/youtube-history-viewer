@@ -47,6 +47,7 @@ try {
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.dropzone', { timeout: 30000 });
   // ---- 1. 取り込み画面のガイド ----
+  check('ファイルの用意に時間がかかる旨が、手順を開かなくても見える', (await text()).includes('can take anywhere from a few minutes to a few days'));
   await page.waitForSelector('.tour-pop', { timeout: 10000 });
   let tt = await tourText();
   check('取り込み画面のガイドが 1 / 3 で始まる', tt.includes('1 / 3') && tt.includes('Get your file'), tt.split('\n')[0]);

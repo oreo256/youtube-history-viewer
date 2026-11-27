@@ -60,6 +60,7 @@ export function importCard(ctx, { onDone, hasData = false } = {}) {
 
   return h('div', { class: 'stack' }, drop, input, h('div', { class: 'row' }, cancel), prog,
     h('div', { class: 'notice info', dataset: { tour: 'privacy' } }, t('🔒 ファイルはこのブラウザの中だけで処理され、サーバーには送信されません(アップロードは行いません)。')),
+    hasData ? null : h('div', { class: 'notice', role: 'note' }, t('ファイルの用意(Google でのエクスポート)には、数分〜数日かかることがあります。できあがるとメールで届くので、先に始めておくと安心です。')),
     hasData ? null : h('div', { class: 'faint' }, t('訪問数の集計のため、Cloudflare の匿名アクセス解析を使っています(視聴履歴は送られません)。')),
     hasData ? null : h('div', { class: 'specs' }, h('h3', null, t('推奨環境')),
       h('ul', null,
@@ -77,6 +78,8 @@ export function importCard(ctx, { onDone, hasData = false } = {}) {
         h('li', null, t('Google Takeout(takeout.google.com)を開き、「選択をすべて解除」します。')),
         h('li', null, t('「YouTube と YouTube Music」だけにチェックし、「すべての YouTube データが含まれます」から「履歴」のみを選びます。')),
         h('li', null, t('「複数の形式」で、履歴の形式を「HTML」にします(JSON は非対応です)。')),
-        h('li', null, t('エクスポートを作成し、ダウンロードした ZIP を解凍します。')),
+        h('li', null, t('配信方法は、メールでダウンロードリンクが届く設定(初期設定)のままにして、「エクスポートを作成」を押します。')),
+        h('li', null, t('⏳ 作成には時間がかかることがあります。多くは数分〜数時間ですが、データが多いと数日かかることもあります。完成すると、Google アカウントのメールアドレスにメールが届きます(届かないときは迷惑メールフォルダも確認してください)。画面を開いたままにする必要はありません。')),
+        h('li', null, t('メールのリンクから ZIP をダウンロードして解凍します。リンクの期限は約7日です。期限が切れたら、もう一度エクスポートを作成してください。')),
         h('li', null, t('「Takeout / YouTube と YouTube Music / 履歴 / 視聴履歴.html」(英語設定なら watch-history.html)を、上の枠に入れます。')))));
 }

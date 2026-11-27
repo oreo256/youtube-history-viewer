@@ -16,7 +16,7 @@ Google Takeout でエクスポートした **YouTube の視聴履歴(HTML)** を
 
 ## 使い方
 
-1. [Google Takeout](https://takeout.google.com/) で「YouTube と YouTube Music」の**履歴**を、形式「**HTML**」でエクスポートします(JSON は非対応)。
+1. [Google Takeout](https://takeout.google.com/) で「YouTube と YouTube Music」の**履歴**を、形式「**HTML**」でエクスポートします(JSON は非対応)。**できあがるまで、数分〜数日かかることがあります**(多くは数分〜数時間)。完成すると Google アカウントのメールアドレスにダウンロードリンクが届きます(リンクの期限は約7日。切れたら再作成)。先に始めておくのがおすすめです。
 2. ZIP を解凍し、`Takeout/YouTube と YouTube Music/履歴/視聴履歴.html`(英語設定なら `watch-history.html`)をサイトにドロップします。
 3. 約200MB・約20万件で10秒前後で取り込み完了。2回目以降は保存済みのデータがそのまま開きます。
 
