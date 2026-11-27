@@ -4,14 +4,14 @@
 //  - 初回ガイド(1/3, 2/3, 3/3)が出て、完了/スキップ後は出ず、「使い方ガイド」ボタンで再表示できる
 //  - スマホ幅でもガイドが画面内に収まる
 // 使い方: node web-tests/e2e-i18n.mjs  (E2E_URL=https://... で公開サイトも検証可)
-import { externalRequests, launch, makeFixture, reporter, sleep, startSite } from './lib.mjs';
+import { checkAnalytics, externalRequests, launch, makeFixture, reporter, sleep, startSite } from './lib.mjs';
 
 const { check, done } = reporter();
 const site = await startSite();
 const { origin, base } = site;
 const url = `${origin}${base}`;
 const file = makeFixture({ ascii: true });
-const { browser, page, requests, consoleErrors } = await launch(1400, 1000);
+const { browser, page, requests, consoleErrors, beaconBodies } = await launch(1400, 1000);
 const JP = /[぀-ヿ一-鿿]/;
 
 const text = () => page.evaluate(() => document.body.innerText);
@@ -107,7 +107,8 @@ try {
   await mobile.close();
 
   const external = externalRequests(requests, origin);
-  check('外部への通信が1件もない', external.length === 0, `全${requests.length}リクエスト${external.length ? ' / ' + external.slice(0, 3).join(', ') : ''}`);
+  checkAnalytics(check, { requests, beaconBodies, origin }, ['Sample video', 'Test channel', 'V0000000']);
+  check('外部への通信が1件もない(解析の2ホストを除く)', external.length === 0, `全${requests.length}リクエスト${external.length ? ' / ' + external.slice(0, 3).join(', ') : ''}`);
   check('コンソールにエラー/警告がない', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 } catch (e) {
   console.error('E2E 例外:', e.message);

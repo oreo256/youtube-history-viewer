@@ -54,10 +54,11 @@ export async function launch(width = 1400, height = 1000) {
   const page = await browser.newPage();
   const requests = [];
   const consoleErrors = [];
-  page.on('request', (r) => requests.push(r.url()));
+  const beaconBodies = []; // 訪問数集計(Cloudflare Web Analytics)への送信内容。視聴データが含まれないことを検査する
+  page.on('request', (r) => { requests.push(r.url()); if (ANALYTICS_HOSTS.includes(new URL(r.url()).host)) beaconBodies.push(`${r.url()} ${r.postData() ?? ''}`); });
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) consoleErrors.push(m.text()); });
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
-  return { browser, page, requests, consoleErrors };
+  return { browser, page, requests, consoleErrors, beaconBodies };
 }
 
 export function reporter() {
@@ -68,4 +69,18 @@ export function reporter() {
 }
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export const externalRequests = (requests, origin) => requests.filter((u) => !(u.startsWith(origin) || u.startsWith('data:') || u.startsWith('blob:')));
+/** 訪問数の集計用(Cloudflare Web Analytics)だけが、外部通信として許可されている。 */
+export const ANALYTICS_HOSTS = ['static.cloudflareinsights.com', 'cloudflareinsights.com'];
+const isLocal = (url) => ['127.0.0.1', 'localhost'].includes(new URL(url).hostname);
+/** 同一オリジン・data:・blob: 以外の通信(解析ホストは含めない)。0件でなければならない。 */
+export const externalRequests = (requests, origin) => requests.filter((u) => !(u.startsWith(origin) || u.startsWith('data:') || u.startsWith('blob:')) && !ANALYTICS_HOSTS.includes(new URL(u).host));
+export const analyticsRequests = (requests) => requests.filter((u) => ANALYTICS_HOSTS.includes(new URL(u).host));
+/** 解析の通信と、その内容の検査。ローカル実行では解析自体が0件、公開サイトでは送信内容に視聴データ・検索語が無いこと。 */
+export function checkAnalytics(check, { requests, beaconBodies, origin }, secrets) {
+  const a = analyticsRequests(requests);
+  if (isLocal(origin)) check('ローカル実行では解析の通信も0件(解析はデプロイ先でだけ動く)', a.length === 0, `${a.length}件`);
+  else {
+    const leaked = secrets.filter((w) => beaconBodies.some((b) => b.includes(w)));
+    check('解析の送信内容に、視聴データ・検索語が含まれない', leaked.length === 0, leaked.length ? `含まれていた: ${leaked.join(', ')}` : `解析への通信 ${a.length}件を検査`);
+  }
+}

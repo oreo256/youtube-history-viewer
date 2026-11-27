@@ -225,3 +225,22 @@ test('中断しても取り込み済み分は保存され、再インポート�
   assert.equal(get(e, '/meta').records_total, 13000);
   assert.equal(st2.duplicates, partial);
 });
+
+// ---------- CSP(外部通信の許可範囲) ----------
+import fs from 'node:fs';
+test('CSP: 外部ホストは Cloudflare Web Analytics の2つだけ(index.html の meta と _headers で一致)', () => {
+  const dir = new URL('../web/', import.meta.url);
+  const meta = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(fs.readFileSync(new URL('index.html', dir), 'utf8'))[1];
+  const header = /Content-Security-Policy: (.+)/.exec(fs.readFileSync(new URL('_headers', dir), 'utf8'))[1];
+  const hosts = (csp) => [...csp.matchAll(/https?:\/\/[^\s;]+/g)].map((m) => m[0]).sort();
+  const expected = ['https://cloudflareinsights.com', 'https://static.cloudflareinsights.com'];
+  assert.deepEqual(hosts(meta), expected);
+  assert.deepEqual(hosts(header), expected);
+  for (const csp of [meta, header]) {
+    assert.match(csp, /default-src 'none'/);
+    assert.match(csp, /script-src 'self' 'wasm-unsafe-eval' https:\/\/static\.cloudflareinsights\.com/);
+    assert.match(csp, /connect-src 'self' https:\/\/cloudflareinsights\.com/);
+    assert.doesNotMatch(csp, /img-src[^;]*https:/); // 画像は外部から読み込まない(サムネイル等)
+    assert.doesNotMatch(csp, /'unsafe-inline'|'unsafe-eval'/);
+  }
+});

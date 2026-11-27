@@ -5,7 +5,7 @@
 //   E2E_URL=https://... を指定すると、デプロイ済みの公開サイトを検証できる。
 import fs from 'node:fs';
 import path from 'node:path';
-import { N, externalRequests, launch, makeFixture, reporter, startSite } from './lib.mjs';
+import { N, checkAnalytics, externalRequests, launch, makeFixture, reporter, startSite } from './lib.mjs';
 
 let file = process.argv.slice(2).find((a) => !a.startsWith('--'));
 const synthetic = !file;
@@ -16,7 +16,7 @@ const { origin, base } = site;
 const server = { close: site.close };
 const { check, fails, done } = reporter();
 
-const { browser, page, requests, consoleErrors } = await launch();
+const { browser, page, requests, consoleErrors, beaconBodies } = await launch();
 // 日本語表示・初回ガイドなし(ガイドは e2e-i18n.mjs で検証)
 await page.evaluateOnNewDocument(() => { localStorage.setItem('yt-lang', 'ja'); localStorage.setItem('yt-tour-welcome', '1'); localStorage.setItem('yt-tour-dashboard', '1'); });
 const text = () => page.evaluate(() => document.body.innerText);
@@ -83,7 +83,8 @@ try {
   await shot('05-dark');
 
   const external = externalRequests(requests, origin);
-  check('外部への通信が1件もない', external.length === 0, `全${requests.length}リクエスト${external.length ? ' / 外部: ' + external.slice(0, 3).join(', ') : ''}`);
+  checkAnalytics(check, { requests, beaconBodies, origin }, ['サンプル動画', 'テストチャンネル', 'サンプル動画12', 'V0000000']);
+  check('外部への通信が1件もない(解析の2ホストを除く)', external.length === 0, `全${requests.length}リクエスト${external.length ? ' / 外部: ' + external.slice(0, 3).join(', ') : ''}`);
   check('コンソールにエラー/警告がない', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 } catch (e) {
   console.error('E2E 例外:', e.message);

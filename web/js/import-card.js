@@ -60,6 +60,7 @@ export function importCard(ctx, { onDone, hasData = false } = {}) {
 
   return h('div', { class: 'stack' }, drop, input, h('div', { class: 'row' }, cancel), prog,
     h('div', { class: 'notice info', dataset: { tour: 'privacy' } }, t('🔒 ファイルはこのブラウザの中だけで処理され、サーバーには送信されません(アップロードは行いません)。')),
+    hasData ? null : h('div', { class: 'faint' }, t('訪問数の集計のため、Cloudflare の匿名アクセス解析を使っています(視聴履歴は送られません)。')),
     hasData ? null : h('div', { class: 'specs' }, h('h3', null, t('推奨環境')),
       h('ul', null,
         h('li', null, h('strong', null, t('💻 パソコンがおすすめです')), h('br'), t('最新の Chrome / Edge / Safari / Firefox が使えれば大丈夫です。長年分の履歴(約200MB)でも、約10秒で読み込めます。')),

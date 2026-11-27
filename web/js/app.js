@@ -73,7 +73,7 @@ function renderSidebar() {
       h('button', { class: 'btn', type: 'button', title: t('テーマを切り替え'), onclick: () => { applyTheme(next); renderSidebar(); } },
         icon(th === 'dark' ? 'moon' : th === 'light' ? 'sun' : 'auto', 16), t('テーマ: {0}', [label])),
       meta && meta.has_data && !meta.persistent ? h('div', { class: 'notice', role: 'alert' }, storageNoteText(meta.storage_note)) : null,
-      h('div', { class: 'privacy-pill' }, icon('lock', 14), h('span', null, t('データはこのブラウザの中だけで処理・保存され、外部には送信されません。')))));
+      h('div', { class: 'privacy-pill' }, icon('lock', 14), h('span', null, t('視聴履歴のデータは、このブラウザの中だけで処理・保存され、外部には送信されません。')))));
 }
 
 /** 「使い方ガイド」ボタン: 取り込み前なら取り込みの案内、取り込み後ならダッシュボードの案内を、もう一度見せる。 */

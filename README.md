@@ -2,7 +2,7 @@
 
 Google Takeout でエクスポートした **YouTube の視聴履歴(HTML)** を、**ブラウザの中だけで**分析・振り返りできる Web アプリです。
 
-**🔒 ファイルはアップロードされません。** 解析・保存・検索・集計はすべてあなたのブラウザ内で行います。このサイトは静的ファイルだけで動いており、履歴を受け取るサーバーが存在しません。
+**🔒 ファイルはアップロードされません。** 解析・保存・検索・集計はすべてあなたのブラウザ内で行います。このサイトは静的ファイルだけで動いており、履歴を受け取るサーバーが存在しません。(訪問数の集計のため、Cloudflare の匿名アクセス解析だけを使っています。視聴履歴は含まれません。詳しくは「プライバシー」を参照)
 
 - ダッシュボード(年・月・日別の推移、曜日×時間帯、GitHub 風ヒートマップ、ランキング)
 - 視聴履歴の閲覧(日本語の部分一致検索、期間・種別の絞り込み、ページング)
@@ -22,10 +22,13 @@ Google Takeout でエクスポートした **YouTube の視聴履歴(HTML)** を
 
 ## プライバシー
 
-- 外部への通信はありません。CSP(`default-src 'none'; connect-src 'self'` …)で、ブラウザが外部通信を**禁止**しています。外部フォント・CDN・アクセス解析・サムネイル読み込みも使いません。
+- **視聴履歴(ファイル・動画名・検索語など)は、どこにも送信されません。** 取り込みから表示まで、すべてブラウザ内の処理です。
+- **訪問数の集計のためだけに、[Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/)を使っています**(匿名・Cookie なし・ブラウザ内に何も保存しない。数字を見られるのは運営者だけ)。送られるのは、開いたページ・ブラウザの種類・読み込み時間・大まかな地域などです。
+  - 実測で確認済み: 取り込み・検索・画面遷移の最中も、動画名・チャンネル名・検索語・ファイル名・画面の種類(`#/history` 以降)は送られません。送られる URL は `https://サイト/` までです(`npm run e2e:analytics`)。
+  - 広告ブロッカーを使っている人は数えられません。
+- 上記以外の外部通信は、CSP(`default-src 'none'`、外部ホストは解析用の2つだけ)で**ブラウザが禁止**します。外部フォント・CDN・広告・サムネイル読み込みも使いません。自動テストが、「同一オリジン以外への通信は解析の2ホストだけ」「ローカル実行では解析も0件」を検査しています。
 - データはブラウザ内(OPFS)に保存されます。設定画面の「このブラウザのデータを削除」、またはブラウザのサイトデータ消去で消えます。
 - YouTube へのリンクは、クリックしたときだけ新しいタブで開きます。
-- 自動テスト(E2E)で、取り込みから全画面の操作までの**全リクエストが同一オリジン内**であることを検証しています。
 
 ## 仕組み
 
@@ -50,11 +53,24 @@ Google Takeout でエクスポートした **YouTube の視聴履歴(HTML)** を
 - 時刻は `CET` 表記の固定オフセット(UTC+1)として解釈します。表示タイムゾーンは設定(例: `Asia/Tokyo`)で変更でき、日付・時間帯の集計も連動します。
 - 広告経由の再生(`From Google Ads`)は、既定では統計から除外します(設定で含められます)。
 
-## デプロイ(GitHub Pages)
+## デプロイ
 
-`main` への push で、テスト → `web/` の公開が自動で行われます(`.github/workflows/pages.yml`)。初回のみ、リポジトリの **Settings → Pages → Source** を **GitHub Actions** にしてください。
+ビルド工程はなく、`web/` の中身をそのまま配信するだけです。**file:// では動きません**(Web Worker / wasm の制約)。HTTP(S) で配信してください。
 
-他のホスティングに置く場合も `web/` の中身を配信するだけです(ビルド不要・サブパス配信可)。Cloudflare Pages / Netlify では `web/_headers` のセキュリティヘッダが使われます。**`file://` では動きません**(Web Worker / wasm の制約)。HTTP(S) で配信してください。
+### Cloudflare Pages(推奨・訪問数も見られる)
+
+1. [Cloudflare](https://dash.cloudflare.com/)の無料アカウントを作り、**Workers & Pages → Create → Pages → Connect to Git** でこのリポジトリを選びます。
+2. 設定: **Framework preset = None / Build command = (空) / Build output directory = `web`** → Save and Deploy。`web/_headers` のセキュリティヘッダ(CSP など)が自動で効きます。
+3. プロジェクトの **Metrics → Web Analytics → Enable** を押すと、次回のデプロイから訪問数が集計されます(無料)。ダッシュボードで運営者だけが確認できます。
+
+以後は `main` への push で自動デプロイされます。
+
+### GitHub Pages(訪問数は見られない)
+
+`.github/workflows/pages.yml` で、`main` への push 時にテスト → `web/` の公開が行われます(Settings → Pages → Source を **GitHub Actions** に)。GitHub Pages には訪問者数を見る機能がありません(リポジトリの Traffic は github.com 上の閲覧のみ)。この場合、解析は動きません。
+
+### その他
+Netlify などでも `web/` を配信するだけです(`_headers` が使われます)。
 
 ```bash
 python3 -m http.server 8080 --directory web     # ローカルで試す → http://127.0.0.1:8080/
@@ -80,6 +96,7 @@ python3 -m http.server 8080 --directory web     # ローカルで試す → http
 ```bash
 npm install
 npm test                      # エンジンのユニットテスト + 翻訳の抜け漏れ検査(Node + SQLite-wasm)
+npm run e2e:analytics         # 解析スクリプトを差し込んで、CSP で止まらないこと・視聴データが送られないことを検証(要ネットワーク)
 npm run e2e                   # 実ブラウザ(Chrome)での通し検証(日本語 / 英語・言語切り替え・初回ガイド・スマホ幅)。合成データを使うので個人データは不要
                               #   Chrome のパスは CHROME 環境変数で指定可 / E2E_URL=https://... で公開サイトも検証可
 scripts/update-vendor.sh      # SQLite-wasm を web/vendor/ に更新
