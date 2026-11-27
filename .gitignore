@@ -1,0 +1,14 @@
+# 開発用
+node_modules/
+.DS_Store
+*.log
+
+# 誤ってコミットしないための保険(視聴履歴=個人データ)
+watch-history*.html
+視聴履歴*.html
+Takeout/
+takeout*/
+*.sqlite
+*.sqlite3
+*.db
+*.zip

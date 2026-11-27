@@ -1,0 +1,14 @@
+{
+  "name": "youtube-history-web",
+  "private": true,
+  "type": "module",
+  "description": "ブラウザ内だけで動く視聴履歴アナライザ(開発用の依存のみ。配信物は依存なし)",
+  "scripts": {
+    "test": "node --test web-tests/engine.test.mjs",
+    "e2e": "node web-tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "@sqlite.org/sqlite-wasm": "^3.54.1-build1",
+    "puppeteer-core": "^25.19.0"
+  }
+}

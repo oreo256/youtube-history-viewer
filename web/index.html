@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <!-- 外部への通信を一切許可しない(視聴履歴の送信・外部リソースの読み込みを防ぐ)。wasm のコンパイルのみ許可。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Google Takeout の YouTube 視聴履歴を、ブラウザの中だけで分析・振り返りできるツール。ファイルはアップロードされません。">
+  <title>視聴履歴アーカイブ</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme-init.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+  <div id="app" class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="メインナビゲーション"></aside>
+    <div class="scrim" id="scrim"></div>
+    <main id="main" class="main" tabindex="-1"></main>
+  </div>
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript>このアプリの利用には JavaScript が必要です。</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
