@@ -4,7 +4,7 @@ import { barChart, mountChart } from '../charts.js';
 import { card, emptyState, historyList, pageHead, pager, rankList, searchBox, section, seg } from '../components.js';
 
 const TABS = [
-  ['', 'ハイライト'], ['random', 'ランダムな1日'], ['years', '年ごとのタイムライン'], ['eras', '学校時代'],
+  ['', 'ハイライト'], ['random', 'ランダムな1日'], ['years', '年ごとのタイムライン'],
   ['first-seen', '初めて見た日'], ['repeats', '繰り返し視聴'], ['comebacks', '久々の再会'], ['trends', '傾向の変化'],
 ];
 
@@ -16,7 +16,7 @@ export default function memories(root, ctx) {
     h('nav', { class: 'tabs', 'aria-label': '思い出のメニュー' }, TABS.map(([k, t]) =>
       h('a', { class: 'tab', href: link(k ? `memories/${k}` : 'memories'), 'aria-current': k === tab ? 'page' : null }, t))),
     body);
-  const view = { '': highlights, random: randomDay, years, eras, 'first-seen': firstSeen, repeats, comebacks, trends }[tab] || highlights;
+  const view = { '': highlights, random: randomDay, years, 'first-seen': firstSeen, repeats, comebacks, trends }[tab] || highlights;
   view(body, ctx);
 }
 
@@ -98,30 +98,6 @@ function years(box, ctx) {
         h('div', { class: 'row' }, h('a', { class: 'btn sm', href: link('history', { from: `${y.year}-01-01`, to: `${y.year}-12-31` }) }, `${y.year}年の履歴`),
           h('a', { class: 'btn sm', href: link('dashboard', { from: `${y.year}-01-01`, to: `${y.year}-12-31` }) }, 'ダッシュボード'),
           h('a', { class: 'btn sm', href: link('videos', { from: `${y.year}-01-01`, to: `${y.year}-12-31` }) }, 'ランキング'))))));
-  });
-}
-
-// ---------- 学校時代 ----------
-function eras(box, ctx) {
-  const out = h('div');
-  box.append(out);
-  section(out, ctx, async () => {
-    const d = await api.get('/memories/eras');
-    return h('div', { class: 'stack' },
-      h('p', { class: 'muted' }, '生まれ年と学年の基準から計算した期間です。', h('a', { class: 'link accent', href: link('settings') }, '設定で生まれ年や期間を変更できます'), '。'),
-      h('div', { class: 'wrap-grid' }, d.eras.map((e, i) => {
-        if (e.empty) {
-          return h('div', { class: 'wrap empty-era' }, h('h3', null, e.label), h('div', null, `${e.start} 〜 ${e.end}`),
-            h('p', null, `この期間には視聴履歴の記録がありません。${e.data_first ? `(記録は ${e.data_first} 〜 ${e.data_last} の範囲にあります)` : ''}`));
-        }
-        return h('div', { class: `wrap g${i % 6}` }, h('h3', { style: { fontSize: '22px' } }, e.label), h('div', { class: 'count' }, `${e.start} 〜 ${e.end}`),
-          h('div', { class: 'year', style: { fontSize: '40px' } }, `${fmt(e.views)}回`),
-          h('div', { class: 'count' }, `${fmt(e.unique_videos)}本 / ${fmt(e.unique_channels)}チャンネル ・ ${fmt(e.active_days)}日`),
-          h('h4', null, '最初の視聴'), h('div', null, dtJa(e.first.local), ' ', title(e.first)),
-          h('h4', null, '人気チャンネル'), h('ol', null, e.top_channels.map((c) => h('li', null, h('a', { href: link(`channels/${c.channel_id}`) }, c.name), ` (${fmt(c.views)})`))),
-          h('h4', null, '人気動画'), h('ol', null, e.top_videos.slice(0, 3).map((v) => h('li', null, title(v), ` (${fmt(v.views)})`))),
-          h('div', { class: 'row' }, h('a', { class: 'btn sm', href: link('history', { from: e.start, to: e.end }) }, '履歴を見る'), h('a', { class: 'btn sm', href: link('dashboard', { from: e.start, to: e.end }) }, 'ダッシュボード')));
-      })));
   });
 }
 

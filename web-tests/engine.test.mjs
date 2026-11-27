@@ -163,23 +163,15 @@ test('時系列は欠損年をゼロ埋めし、ヒートマップは日別件�
   assert.equal(y[0].key, '2019'); assert.equal(y.reduce((a, p) => a + p.views, 0), 8); assert.equal(y.find((p) => p.key === '2023').views, 0);
   assert.equal(get(e, '/dashboard/heatmap', { year: '2026' }).days['2026-11-27'], 1);
 });
-test('思い出API: 最初の記録・N年前の今日・学校時代の空表示', async () => {
+test('思い出API: 最初の記録・N年前の今日・各種一覧', async () => {
   const [e] = await loaded();
   assert.equal(get(e, '/memories/first').first.date, '2019-12-31');
   const otd = get(e, '/memories/on-this-day', { date: '2026-11-27', years: '1,5' });
   assert.deepEqual(otd.results.map((r) => r.total), [0, 0]);
-  assert.deepEqual(get(e, '/memories/eras').eras.map((x) => x.empty), [true, true, true, false]); // 既定(2000年生まれ)では 2019 年以降の記録は大学生時代のみ
-  e.call('PUT', '/settings', {}, { birth_year: 2003 }); // 生まれ年を変えると期間が再計算される
-  assert.deepEqual(get(e, '/memories/eras').eras.map((x) => [x.start.slice(0, 4), x.empty]), [['2010', true], ['2016', true], ['2019', false], ['2022', false]]);
   assert.ok(get(e, '/memories/random-day').found);
   assert.equal(get(e, '/memories/years').years[0].year, 2019);
   assert.equal(get(e, '/memories/first-seen/channels').total, 3);
   for (const p of ['/memories/repeats', '/memories/comebacks', '/memories/trends']) assert.doesNotThrow(() => get(e, p, { min_views: '2', gap_days: '30', min_prior: '1' }), p);
-});
-import { erasFor } from '../web/js/engine/settings.js';
-test('学校年度の計算: 4月〜12月生まれと早生まれ', () => {
-  assert.deepEqual(erasFor(2003, 'april').map((e) => [e.start, e.end]), [['2010-04-01', '2016-03-31'], ['2016-04-01', '2019-03-31'], ['2019-04-01', '2022-03-31'], ['2022-04-01', '2026-03-31']]);
-  assert.equal(erasFor(2003, 'early')[0].start, '2009-04-01');
 });
 test('設定変更: 広告を含める・タイムゾーン変更で再集計される', async () => {
   const [e] = await loaded();
@@ -188,7 +180,7 @@ test('設定変更: 広告を含める・タイムゾーン変更で再集計さ
   e.call('PUT', '/settings', {}, { display_tz: 'Asia/Tokyo' });
   assert.ok(get(e, '/dashboard/summary').oldest.local.startsWith('2020-01-01 07:59:59'));
   assert.throws(() => e.call('PUT', '/settings', {}, { display_tz: 'Mars/Base' }), /タイムゾーン/);
-  assert.throws(() => e.call('PUT', '/settings', {}, { eras: [{ label: 'x', start: '2020-02-01', end: '2020-01-01' }] }), /開始日/);
+  assert.doesNotThrow(() => e.call('PUT', '/settings', {}, { eras: [], birth_year: 2000 })); // 旧バージョンの設定キーは無視される
   assert.throws(() => e.call('PUT', '/settings', {}, { unknown: 1 }), /不明な設定/);
 });
 test('データ削除(reset)で空になり、設定は残る', async () => {

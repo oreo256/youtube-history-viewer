@@ -23,11 +23,6 @@ function putSettings(ctx, _params, patch) {
   if (ctx.state.importing) throw new HttpError(409, 'インポート中は設定を変更できません');
   const db = ctx.db;
   const before = settingsMod.load(db);
-  const basisChanged = ('school_cohort' in clean && clean.school_cohort !== before.school_cohort) || ('birth_year' in clean && clean.birth_year !== before.birth_year);
-  if (basisChanged && !('eras' in clean)) {
-    // 生まれ年・学年の基準を変えたら、学校時代の期間を計算し直す
-    clean.eras = settingsMod.erasFor(clean.birth_year ?? before.birth_year, clean.school_cohort ?? before.school_cohort);
-  }
   settingsMod.save(db, clean);
   const tzChanged = 'display_tz' in clean && clean.display_tz !== before.display_tz;
   const dataChanged = tzChanged || ['include_ads', 'include_music'].some((k) => k in clean && clean[k] !== before[k]);

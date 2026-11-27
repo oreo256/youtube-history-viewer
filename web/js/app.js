@@ -86,7 +86,7 @@ async function render() {
       main.replaceChildren(h('div', { class: 'topbar' }, h('button', { class: 'btn', 'aria-label': 'メニューを開く', onclick: () => document.body.classList.add('nav-open') }, icon('menu'))),
         h('div', { class: 'welcome stack' },
           h('div', null, h('h1', null, 'YouTube 視聴履歴を振り返ろう'), h('p', null, 'Google Takeout でエクスポートした視聴履歴を読み込むと、ダッシュボード・カレンダー・「N年前の今日」などで過去の自分の視聴を振り返れます。')),
-          h('ul', { class: 'features' }, ['📊 年・月・日別の推移とヒートマップ', '🔎 日本語の部分一致検索', '🗓 N年前の今日・ランダムな1日', '🏫 学校時代ごとの振り返り'].map((t) => h('li', null, t))),
+          h('ul', { class: 'features' }, ['📊 年・月・日別の推移とヒートマップ', '🔎 日本語の部分一致検索', '🗓 N年前の今日・ランダムな1日', '🔁 繰り返し視聴・久々の再会'].map((t) => h('li', null, t))),
           h('div', { class: 'card' }, importCard(ctx, { onDone: () => render() }))));
       return;
     }

@@ -27,9 +27,8 @@ export function card(title, sub, body, right) {
     (title || right) ? h('div', { class: 'card-head' }, h('div', null, title ? h('h2', null, title) : null, sub ? h('div', { class: 'sub' }, sub) : null), right || null) : null, body);
 }
 
-/** 期間フィルタ(全期間・学校時代・年/月/日・任意範囲)。 */
+/** 期間フィルタ(全期間・年/月/日・任意範囲)。 */
 export function periodBar(meta, { from, to }, onChange, { granular = false } = {}) {
-  const eras = meta.settings.eras || [];
   const y0 = meta.range.first_date ? +meta.range.first_date.slice(0, 4) : null;
   const y1 = meta.range.last_date ? +meta.range.last_date.slice(0, 4) : null;
   const years = [];
@@ -46,8 +45,7 @@ export function periodBar(meta, { from, to }, onChange, { granular = false } = {
   }
   const emit = (f, t) => onChange({ from: f || '', to: t || '' });
   const chips = h('div', { class: 'chips', role: 'group', 'aria-label': '期間' },
-    h('button', { class: 'chip', type: 'button', 'aria-pressed': String(!from && !to), onclick: () => emit('', '') }, '全期間'),
-    eras.map((e) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(from === e.start && to === e.end), title: `${e.start} 〜 ${e.end}`, onclick: () => emit(e.start, e.end) }, e.label)));
+    h('button', { class: 'chip', type: 'button', 'aria-pressed': String(!from && !to), onclick: () => emit('', '') }, '全期間'));
   const selY = h('select', { 'aria-label': '年', onchange: (ev) => { const y = ev.target.value; y ? emit(`${y}-01-01`, `${y}-12-31`) : emit('', ''); } },
     h('option', { value: '' }, '年'), years.map((y) => h('option', { value: y, selected: y === sy }, `${y}年`)));
   const selM = h('select', { 'aria-label': '月', disabled: !sy, onchange: (ev) => {

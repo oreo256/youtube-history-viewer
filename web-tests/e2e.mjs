@@ -101,18 +101,13 @@ try {
   check(`履歴ページで「${q}」を部分一致検索できる`, /([\d,]+) 件/.test(ht) && ht.includes(q.slice(0, 3)), (ht.match(/([\d,]+) 件/) || [])[0]);
   await shot('03-history');
 
-  for (const r of ['calendar', 'channels', 'videos', 'memories', 'memories/years', 'memories/eras', 'memories/trends', 'memories/comebacks', 'memories/random', 'settings']) {
+  for (const r of ['calendar', 'channels', 'videos', 'memories', 'memories/years', 'memories/trends', 'memories/comebacks', 'memories/random', 'settings']) {
     await page.goto(`${origin}${base}#/${r}`, { waitUntil: 'load' });
     await new Promise((res) => setTimeout(res, 1800));
     const tx = await text();
     check(`/${r} が描画される`, !tx.includes('読み込みに失敗') && tx.includes('視聴履歴アーカイブ') && !tx.includes('読み込み中'));
     if (r === 'settings') await shot('06-settings');
   }
-  await page.goto(`${origin}${base}#/memories/eras`, { waitUntil: 'load' });
-  await waitText('学校時代'); await new Promise((r) => setTimeout(r, 1500));
-  check('記録のない期間が「記録がありません」と明示される', (await text()).includes('この期間には視聴履歴の記録がありません'));
-  await shot('04-eras');
-
   // 再インポート: 重複しない
   await page.goto(`${origin}${base}#/settings`, { waitUntil: 'load' });
   await page.waitForSelector('input[type=file]');

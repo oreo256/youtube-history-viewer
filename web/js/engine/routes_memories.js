@@ -192,20 +192,6 @@ function comebacks(ctx, params) {
   });
 }
 
-/** 設定した学校年度ごとの要約。記録がなければ empty=true。 */
-function eras(ctx) {
-  return ctx.cached('eras', { e: ctx.s.eras }, () => {
-    const df = ctx.db.one('SELECT MIN(ldate) AS a, MAX(ldate) AS z FROM agg_dh');
-    return { eras: ctx.s.eras.map((e) => {
-      const [lo, hi] = ctx.loc.bounds(e.start, e.end);
-      const cnt = counts(ctx, lo, hi);
-      const row = { ...e, ...cnt, empty: cnt.views === 0, data_first: df.a, data_last: df.z };
-      if (cnt.views) Object.assign(row, { first: edge(ctx, 'ASC', lo, hi), last: edge(ctx, 'DESC', lo, hi), top_videos: topVideos(ctx, lo, hi, 5), top_channels: topChannels(ctx, lo, hi, 5) });
-      return row;
-    }) };
-  });
-}
-
 /** 年ごとの視聴傾向の変化。指標の推移と、各年に人気だったチャンネルの視聴回数の推移。 */
 function trends(ctx, params) {
   const perYear = intParam(params, 'per_year', 2, { min: 1, max: 5 });
@@ -249,5 +235,5 @@ export const routes = [
   ['GET', '/memories/first', first], ['GET', '/memories/years', years], ['GET', '/memories/on-this-day', onThisDay],
   ['GET', '/memories/random-day', randomDay], ['GET', '/memories/first-seen/channels', firstSeenChannels],
   ['GET', '/memories/first-seen/videos', firstSeenVideos], ['GET', '/memories/repeats', repeats],
-  ['GET', '/memories/comebacks', comebacks], ['GET', '/memories/eras', eras], ['GET', '/memories/trends', trends],
+  ['GET', '/memories/comebacks', comebacks], ['GET', '/memories/trends', trends],
 ];
