@@ -224,3 +224,6 @@ table.t th:first-child, table.t td:first-child { text-align: left; } table.t the
 .welcome h1 { font-size: clamp(24px, 4vw, 34px); margin-bottom: 6px; } .welcome p { color: var(--text-2); }
 .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 18px 0 22px; padding: 0; list-style: none; }
 .features li { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+
+.specs { background: var(--surface-2); border-radius: 12px; padding: 12px 16px; font-size: 13px; }
+.specs h3 { font-size: 14px; margin-bottom: 6px; } .specs ul { margin: 0; padding-left: 18px; line-height: 1.8; color: var(--text-2); } .specs strong { color: var(--text); } .specs em { font-style: normal; font-weight: 600; color: var(--warn-text); background: var(--warn-bg); padding: 0 6px; border-radius: 4px; }

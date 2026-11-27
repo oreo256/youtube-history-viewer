@@ -59,6 +59,12 @@ export function importCard(ctx, { onDone, hasData = false } = {}) {
 
   return h('div', { class: 'stack' }, drop, input, h('div', { class: 'row' }, cancel), prog,
     h('div', { class: 'notice info' }, '🔒 ファイルはこのブラウザの中だけで処理され、サーバーには送信されません(アップロードは行いません)。'),
+    hasData ? null : h('div', { class: 'specs' }, h('h3', null, '推奨環境'),
+      h('ul', null,
+        h('li', null, h('strong', null, '💻 パソコン(推奨)'), ': 最新の Chrome / Edge / Firefox / Safari、空きメモリ 4GB 以上。'),
+        h('li', null, h('strong', null, '📱 スマホ・タブレット'), ': ', h('em', null, '動作未検証のため目安です。'), '約200MB(約20万件)なら RAM 6GB 以上、約50MB 以下なら 4GB 程度の機種を推奨します。メモリが足りないと、取り込み中にタブが再読み込みされることがあります。'),
+        h('li', null, h('strong', null, '📊 実測'), '(Chrome・Apple Silicon の Mac): 約200MB / 約20万件 → 約10秒、ブラウザ全体のピークメモリ 約2GB。約50MB → 約2秒、約1.2GB(いずれもブラウザ自体の基本消費 約0.8GB を含む)。'),
+        h('li', null, '取り込み中は、他のタブやアプリを閉じ、画面を閉じたりスリープさせたりしないでください。'))),
     hasData ? null : h('details', { class: 'howto' }, h('summary', null, 'ファイルの入手方法(Google Takeout)'),
       h('ol', null,
         h('li', null, 'Google Takeout(takeout.google.com)を開き、「選択をすべて解除」します。'),
