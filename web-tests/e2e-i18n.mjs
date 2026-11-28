@@ -47,6 +47,15 @@ try {
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('.dropzone', { timeout: 30000 });
   // ---- 1. 取り込み画面のガイド ----
+  const lay = await page.evaluate(() => {
+    const y = (sel) => document.querySelector(sel)?.getBoundingClientRect().top ?? null;
+    return { step1: y('[data-tour="step1"]'), drop: y('.dropzone'), specs: y('.specs-fold summary'), specsOpen: document.querySelector('.specs-fold').open, howtoOpen: document.querySelector('.howto').open,
+      link: document.querySelector('[data-tour="step1"] a.btn')?.href, rel: document.querySelector('[data-tour="step1"] a.btn')?.rel };
+  });
+  check('最初の画面の順序: ① ファイルを用意する → ② ファイルを入れる → 推奨環境', lay.step1 < lay.drop && lay.drop < lay.specs, JSON.stringify({ step1: Math.round(lay.step1), drop: Math.round(lay.drop), specs: Math.round(lay.specs) }));
+  check('推奨環境と詳しい手順は、最初は折りたたまれている', !lay.specsOpen && !lay.howtoOpen);
+  check('「Google Takeout を開く」ボタンがある(外部へは noopener noreferrer で遷移)', lay.link === 'https://takeout.google.com/' && /noopener/.test(lay.rel) && /noreferrer/.test(lay.rel));
+  check('折りたたみの中の長い説明は、最初は表示されない', !(await text()).includes('Rough guide, not tested on real devices'));
   check('ファイルの用意に時間がかかる旨が、手順を開かなくても見える', (await text()).includes('can take anywhere from a few minutes to a few days'));
   await page.waitForSelector('.tour-pop', { timeout: 10000 });
   let tt = await tourText();

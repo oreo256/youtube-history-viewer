@@ -126,9 +126,8 @@ async function render() {
     if (!meta.has_data && name !== 'settings') {
       main.replaceChildren(h('div', { class: 'topbar' }, h('button', { class: 'btn', 'aria-label': t('メニューを開く'), onclick: () => document.body.classList.add('nav-open') }, icon('menu'))),
         h('div', { class: 'welcome stack' },
-          h('div', null, h('h1', null, t('YouTube 視聴履歴を振り返ろう')), h('p', null, t('Google Takeout でエクスポートした視聴履歴を読み込むと、ダッシュボード・カレンダー・「N年前の今日」などで過去の自分の視聴を振り返れます。'))),
-          h('ul', { class: 'features' }, [t('📊 年・月・日別の推移とヒートマップ'), t('🔎 日本語の部分一致検索'), t('🗓 N年前の今日・ランダムな1日'), t('🔁 繰り返し視聴・久々の再会')].map((t) => h('li', null, t))),
-          h('div', { class: 'card' }, importCard(ctx, { onDone: () => render() }))));
+          h('div', null, h('h1', null, t('YouTube 視聴履歴を振り返ろう')), h('p', null, t('Google Takeout の視聴履歴を読み込むと、ダッシュボードや「N年前の今日」などで、過去の視聴を振り返れます。'))),
+          importCard(ctx, { onDone: () => render() })));
       waitFor(() => document.querySelector('[data-tour="dropzone"]'), 4000).then((ok) => { if (ok && my === token) startTour('welcome', welcomeSteps()); });
       return;
     }

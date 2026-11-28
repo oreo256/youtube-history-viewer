@@ -219,8 +219,6 @@ table.t th:first-child, table.t td:first-child { text-align: left; } table.t the
 .howto { color: var(--text-2); } .howto summary { cursor: pointer; font-weight: 600; color: var(--text); } .howto ol { margin: 8px 0 0; padding-left: 22px; line-height: 1.9; }
 .welcome { max-width: 760px; margin: 6vh auto 0; }
 .welcome h1 { font-size: clamp(24px, 4vw, 34px); margin-bottom: 6px; } .welcome p { color: var(--text-2); }
-.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 18px 0 22px; padding: 0; list-style: none; }
-.features li { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
 
 .specs { background: var(--surface-2); border-radius: 12px; padding: 12px 16px; font-size: 13px; }
 .specs h3 { font-size: 14px; margin-bottom: 6px; } .specs ul { margin: 0; padding-left: 18px; line-height: 1.8; color: var(--text-2); } .specs strong { color: var(--text); } .specs em { font-style: normal; font-weight: 600; color: var(--warn-text); background: var(--warn-bg); padding: 0 6px; border-radius: 4px; }
@@ -250,3 +248,12 @@ table.t th:first-child, table.t td:first-child { text-align: left; } table.t the
 .lang-big { font-size: clamp(26px, 5vw, 34px); font-weight: 800; letter-spacing: -.02em; } .lang-small { color: var(--text-2); font-size: 14px; }
 @media (max-width: 520px) { .lang-choices { grid-template-columns: 1fr; } .lang-choice { min-height: 100px; } }
 @media (prefers-reduced-motion: reduce) { .lang-choice { transition: none; } }
+
+/* ===== 最初の画面: ステップ表示 ===== */
+.welcome { max-width: 760px; }
+.step { display: flex; flex-direction: column; gap: 12px; }
+.step-head { display: flex; align-items: center; gap: 10px; } .step-head h2 { font-size: 18px; margin: 0; }
+.step-num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; }
+.step-lead { margin: 0; font-size: 15px; }
+.specs-fold { color: var(--text-2); } .specs-fold summary { cursor: pointer; font-weight: 600; }
+.specs-fold[open] .specs { margin-top: 10px; }

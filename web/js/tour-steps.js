@@ -5,8 +5,8 @@ const q = (sel) => () => document.querySelector(sel);
 const shown = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < window.innerWidth; };
 
 export const welcomeSteps = () => [
-  { target: q('[data-tour="howto"]'), title: t('ファイルを用意する'), body: t('まず Google Takeout から、YouTube の視聴履歴(HTML形式)を用意します。できあがるまで時間がかかることがあるので、先に始めておくと安心です。ここをクリックすると、手順が表示されます。') },
-  { target: q('[data-tour="dropzone"]'), title: t('ファイルを入れる'), body: t('ダウンロードした HTML ファイルを、ここにドラッグ&ドロップします。クリックして選ぶこともできます(スマホはこちら)。') },
+  { target: q('[data-tour="step1"]'), title: t('ファイルを用意する'), body: t('まず Google Takeout で、視聴履歴(HTML形式)をエクスポートします。できあがるまで時間がかかることがあるので、先に始めておくと安心です。「詳しい手順を見る」で手順を確認できます。') },
+  { target: q('[data-tour="dropzone"]'), title: t('ファイルを入れる'), body: t('できあがったらダウンロードして解凍し、HTML ファイルをここにドラッグ&ドロップします。クリックして選ぶこともできます(スマホはこちら)。') },
   { target: q('[data-tour="privacy"]'), title: t('データは外に出ません'), body: t('ファイルはこのブラウザの中だけで処理され、サーバーには送信されません。読み込みは、約20万件で10秒ほどです。') },
 ];
 
