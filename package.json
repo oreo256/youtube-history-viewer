@@ -4,8 +4,8 @@
   "type": "module",
   "description": "ブラウザ内だけで動く視聴履歴アナライザ(開発用の依存のみ。配信物は依存なし)",
   "scripts": {
-    "test": "node --test web-tests/engine.test.mjs web-tests/i18n.test.mjs",
-    "e2e": "node web-tests/e2e.mjs && node web-tests/e2e-i18n.mjs",
+    "test": "node --test web-tests/engine.test.mjs web-tests/i18n.test.mjs web-tests/share.test.mjs",
+    "e2e": "node web-tests/e2e.mjs && node web-tests/e2e-i18n.mjs && node web-tests/e2e-share.mjs",
     "e2e:analytics": "node web-tests/e2e-analytics.mjs"
   },
   "devDependencies": {
