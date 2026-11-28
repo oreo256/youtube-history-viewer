@@ -1,7 +1,7 @@
 import { t, weekdays, yearMonth } from '../i18n.js';
 import { startTour, waitFor } from '../tour.js';
 import { dashboardSteps } from '../tour-steps.js';
-import { h, fmt, dateFmt, link, pad, lastDayOfMonth, extLink, icon, OPEN_END } from '../util.js';
+import { h, fmt, dateFmt, link, pad, lastDayOfMonth, extLink, OPEN_END } from '../util.js';
 import * as api from '../api.js';
 import { barChart, mountChart, yearHeatmap, weekdayHourMatrix } from '../charts.js';
 import { card, kpi, pageHead, periodBar, section, seg, rankList, emptyState } from '../components.js';
@@ -23,8 +23,7 @@ export default function dashboard(root, ctx) {
   }));
 
   root.append(
-    pageHead(t('ダッシュボード'), t('視聴履歴の全体像。グラフをクリックすると該当期間の視聴履歴に移動します。'),
-      h('a', { class: 'btn', href: link('share'), dataset: { tour: 'share' } }, icon('share', 16), t('シェア画像を作る'))),
+    pageHead(t('ダッシュボード'), t('視聴履歴の全体像。グラフをクリックすると該当期間の視聴履歴に移動します。')),
     h('div', { dataset: { tour: 'period' } }, card(null, null, period)), h('div', { style: { height: '16px' } }),
     kpis, h('div', { style: { height: '16px' } }),
     h('div', { class: 'stack' }, tsBox, whBox, hmBox, h('div', { class: 'grid g2' }, rankV, rankC)));

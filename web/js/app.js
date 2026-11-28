@@ -14,7 +14,6 @@ const ROUTES = [
   ['channels', 'チャンネル分析', 'channels', () => import('./pages/channels.js')],
   ['videos', '動画ランキング', 'videos', () => import('./pages/videos.js')],
   ['memories', '思い出', 'memories', () => import('./pages/memories.js')],
-  ['share', 'シェア画像', 'share', () => import('./pages/share.js')],
   ['settings', '設定', 'settings', () => import('./pages/settings.js')],
 ];
 

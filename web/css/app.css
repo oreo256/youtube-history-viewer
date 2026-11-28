@@ -257,14 +257,3 @@ table.t th:first-child, table.t td:first-child { text-align: left; } table.t the
 .step-lead { margin: 0; font-size: 15px; }
 .specs-fold { color: var(--text-2); } .specs-fold summary { cursor: pointer; font-weight: 600; }
 .specs-fold[open] .specs { margin-top: 10px; }
-
-/* ===== シェア画像 ===== */
-.share-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
-@media (max-width: 900px) { .share-grid { grid-template-columns: minmax(0, 1fr); } }
-.share-preview { min-height: 120px; }
-.share-img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
-.share-img[data-shape="tall"] { max-width: 420px; margin: 0 auto; }
-.share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13.5px; }
-.check input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
-.block { display: block; margin-top: 2px; font-size: 12px; }
